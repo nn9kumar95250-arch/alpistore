@@ -1,1 +1,244 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALPI Store — Toys, Bottles & Skincare</title>
+  <style>
+    :root {
+      --royal-blue: #1d4ed8;
+      --royal-dark: #1e3a8a;
+      --orange: #f97316;
+      --orange-dark: #ea580c;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      background: linear-gradient(135deg, var(--royal-dark), var(--royal-blue));
+      color: #fff;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { font-size: 22px; font-weight: bold; letter-spacing: 0.5px; }
+    .brand span { color: #fdba74; }
+    .badge {
+      background: var(--orange);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .tagline { font-size: 13px; color: #dbeafe; margin-top: 6px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 16px;
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .tab {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab.active {
+      background: var(--royal-blue);
+      color: #fff;
+      border-color: var(--royal-blue);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 14px;
+      padding: 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cat {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--royal-blue);
+      text-transform: uppercase;
+    }
+    .title { font-size: 15px; font-weight: bold; color: var(--text); }
+    .desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .price { font-size: 16px; font-weight: bold; color: var(--orange-dark); }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-add { background: var(--royal-blue); color: #fff; }
+    .btn-add:hover { background: var(--royal-dark); }
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--royal-dark);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 -3px 12px rgba(0,0,0,0.18);
+    }
+    .cart-info { font-size: 14px; font-weight: bold; }
+    .cart-info small { display: block; color: #fdba74; font-weight: normal; font-size: 12px; }
+    .btn-wa {
+      background: var(--orange);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-wa:hover { background: var(--orange-dark); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">ALPI <span>STORE</span></div>
+      <div class="badge" id="cartCount">Cart: 0</div>
+    </div>
+    <p class="tagline">Toys, Bottles & Skincare • सीधा WhatsApp ऑर्डर</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="filterItems('All', this)">सभी (All)</button>
+    <button class="tab" onclick="filterItems('Toys', this)">Toys</button>
+    <button class="tab" onclick="filterItems('Bottles', this)">Bottles</button>
+    <button class="tab" onclick="filterItems('Skincare', this)">Skincare</button>
+  </div>
+
+  <main class="grid" id="productGrid"></main>
+
+  <div class="cart-bar">
+    <div class="cart-info">
+      <span id="cartTotal">कुल: ₹0</span>
+      <small id="cartSummary">कोई आइटम नहीं चुना गया</small>
+    </div>
+    <button class="btn-wa" onclick="orderOnWhatsApp()">WhatsApp ऑर्डर</button>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "919693184021";
+    const products = [
+      { id: 1, name: "Musical Toy Set", category: "Toys", price: 299, desc: "बच्चों के लिए सुरक्षित और रंगीन खिलौना सेट।" },
+      { id: 2, name: "Building Blocks Pack", category: "Toys", price: 349, desc: "क्रिएटिव खेलने के लिए मजबूत ब्लॉक्स।" },
+      { id: 3, name: "Sipper Water Bottle", category: "Bottles", price: 199, desc: "रोज़ाना इस्तेमाल के लिए आसान और टिकाऊ बोतल।" },
+      { id: 4, name: "Insulated Steel Bottle", category: "Bottles", price: 449, desc: "पानी को लंबे समय तक सही तापमान में रखे।" },
+      { id: 5, name: "Gentle Face Wash", category: "Skincare", price: 249, desc: "रोज़ाना ताज़गी और साफ़ त्वचा के लिए।" },
+      { id: 6, name: "Daily Moisturizer Cream", category: "Skincare", price: 279, desc: "त्वचा को मुलायम और नमीयुक्त बनाए रखे।" }
+    ];
+
+    let cart = {};
+    let currentCat = "All";
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const list = currentCat === "All" ? products : products.filter(p => p.category === currentCat);
+      grid.innerHTML = list.map(p => `
+        <div class="card">
+          <div>
+            <div class="cat">${p.category}</div>
+            <div class="title">${p.name}</div>
+            <p class="desc">${p.desc}</p>
+          </div>
+          <div>
+            <div class="price">₹${p.price}</div>
+            <button class="btn btn-add" onclick="addToCart(${p.id})">+ Add to Cart</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function filterItems(cat, el) {
+      currentCat = cat;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      renderProducts();
+    }
+
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      let totalQty = 0;
+      let totalPrice = 0;
+      let parts = [];
+      for (const id in cart) {
+        const p = products.find(item => item.id === Number(id));
+        const qty = cart[id];
+        if (p && qty > 0) {
+          totalQty += qty;
+          totalPrice += p.price * qty;
+          parts.push(`${p.name} x${qty}`);
+        }
+      }
+      document.getElementById("cartCount").innerText = `Cart: ${totalQty}`;
+      document.getElementById("cartTotal").innerText = `कुल: ₹${totalPrice}`;
+      document.getElementById("cartSummary").innerText = parts.length ? parts.join(", ") : "कोई आइटम नहीं चुना गया";
+    }
+
+    function orderOnWhatsApp() {
+      let lines = ["नमस्ते ALPI Store, मुझे यह ऑर्डर करना है:"];
+      let total = 0;
+      for (const id in cart) {
+        const p = products.find(item => item.id === Number(id));
+        const qty = cart[id];
+        if (p && qty > 0) {
+          const sub = p.price * qty;
+          total += sub;
+          lines.push(`• ${p.name} (${qty}) — ₹${sub}`);
+        }
+      }
+      if (total === 0) {
+        lines.push("• कृपया प्रोडक्ट कैटलॉग और रेट भेजें।");
+      } else {
+        lines.push(`कुल राशि: ₹${total}`);
+      }
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank");
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
 
